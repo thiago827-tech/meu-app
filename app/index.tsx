@@ -1,39 +1,37 @@
-import React, { useState } from "react";
-import { StyleSheet, Text, TextInput, View } from "react-native";
+import { fetchCharacters } from '@/services/list';
+import { useEffect, useState } from 'react';
+import { FlatList, Image, Text, View } from 'react-native';
+interface Personagem {
+    id: number;
+    name: string;
+    images: [string];
+}
 
-export default function Home () {
-    const [name, setName] = useState(''); //useState do nome.
+export default function Home(){
+    const [personagens, setPersonagens] = useState<Personagem[]>([]);
      
-    //Calcular IMC.
-    const [Valor1, setPeso] = useState('');
-    const [Valor2, setAltura] = useState ('');
-
-    let Peso = parseFloat(Valor1);
-    let Altura = parseFloat(Valor2);
-    let Imc = Peso / (Altura * Altura) || 0; 
-    
-    
+    useEffect(() => {
+        async function carregarPersonagens() {
+            const dados = await fetchCharacters();
+            setPersonagens(dados.characters);
+        }
+        
+        carregarPersonagens();
+}, []);
     return(
-        <View style={styles.body}>
-            <TextInput style={styles.tilte} placeholder="Digite seu nome aqui:" placeholderTextColor="black" onChangeText={setName}/>
-            <TextInput style={styles.tilte} placeholder="Digite seu peso:" placeholderTextColor="black" onChangeText={setPeso}/>
-            <TextInput style={styles.tilte} placeholder="Digite sua altura:" placeholderTextColor="black" onChangeText={setAltura}/>
+        <View>
+            <Text>Lista de Personagens</Text>
 
-            <Text style={styles.tilte}>{"\n"}Olá você se chama {name} e o valor do seu IMC é: {Imc}</Text>
+            <FlatList
+                data={personagens}
+                keyExtractor={item => item.id.toString()}
+                renderItem={({item})=> (
+                    <View>
+                        <Image source={{uri: item.images[0]}}/>
+                        <Text>{item.name}</Text>
+                    </View>
+                )}
+            />
         </View>
     );
 }
-
-const styles = StyleSheet.create({
-    body: {
-        backgroundColor: "blue",
-        margin: 30,
-        padding: 40
-    },
-
-    tilte: {
-        textAlign: "center",
-        fontSize: 19,
-        color: "white"
-    }
-})
